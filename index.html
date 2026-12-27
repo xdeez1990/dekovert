@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dekovert — Конвертер файлов и архиватор ZIP</title>
+  <link rel="icon" href="assets/logo-icon.jpg" type="image/jpeg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <a href="#top" class="brand" id="brandLink" aria-label="dekovert — наверх">
+       <div class="brand-logo-wrap">
+  <img src="assets/logo-icon.jpg" alt="dekovert" class="brand-logo" />
+</div>
+        <div class="brand-text">
+          <span class="brand-name">dekovert</span>
+          <span class="brand-sub">конвертер и архиватор</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <span class="privacy-badge" title="Все вычисления происходят локально в вашем браузере">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          100% в браузере — без загрузки на сервер
+        </span>
+        <button class="icon-btn" id="themeToggle" type="button" title="Переключить тему" aria-label="Переключить светлую или тёмную тему">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-wrap" role="tablist" aria-label="Режимы работы">
+      <button class="tab-btn active" type="button" role="tab" data-tab="images" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+        Конвертер изображений
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="zip" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8v13H3V8"/>
+          <path d="M1 3h22v5H1z"/>
+          <path d="M10 12h4"/>
+        </svg>
+        Архиватор ZIP
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="pdf" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6"/>
+          <path d="M9 15h6M9 11h2"/>
+        </svg>
+        Картинки в PDF
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="docs" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 3h5v5"/>
+          <path d="M4 20 21 3"/>
+          <path d="M21 16v5h-5"/>
+          <path d="M15 15 21 21"/>
+          <path d="M4 4 9 9"/>
+        </svg>
+        Документы (PDF / Word / PPTX)
+      </button>
+    </nav>
+
+    <!-- Drag & Drop Zone -->
+    <section class="dropzone" id="dropzone" tabindex="0" aria-label="Зона загрузки файлов">
+      <input type="file" id="fileInput" multiple hidden />
+      <div class="dropzone-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div class="dropzone-title" id="dropzoneTitle">Перетащите файлы сюда или нажмите для выбора</div>
+      <div class="dropzone-subtitle" id="dropzoneSubtitle">Поддерживается пакетная загрузка десятков файлов одновременно. Всё обрабатывается мгновенно прямо на вашем устройстве.</div>
+      <div class="dropzone-chips" id="dropzoneChips">
+        <span class="format-chip">PNG</span>
+        <span class="format-chip">JPG</span>
+        <span class="format-chip">WebP</span>
+        <span class="format-chip">SVG</span>
+        <span class="format-chip">ICO</span>
+      </div>
+      <div class="dropzone-actions">
+        <button class="btn btn-primary btn-sm" type="button" id="pickFilesBtn">Выбрать файлы</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="demoFilesBtn">Загрузить демо-файлы</button>
+      </div>
+    </section>
+
+    <!-- Progress Bar -->
+    <div class="progress-box" id="progressBox" role="status" aria-live="polite">
+      <div class="progress-meta">
+        <span id="progressLabel">Обработка файлов...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Settings Panel: Images -->
+    <section class="card" id="panel-images">
+      <div class="section-head">
+        <h2 class="section-title"><span class="dot"></span>Настройки конвертации изображений</h2>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <span class="field-label">Выходной формат</span>
+          <div class="pill-group" id="imgFormatGroup">
+            <button type="button" class="pill-btn active" data-format="webp">WebP</button>
+            <button type="button" class="pill-btn" data-format="png">PNG</button>
+            <button type="button" class="pill-btn" data-format="jpeg">JPG</button>
+            <button type="button" class="pill-btn" data-format="ico">Favicon (.ico)</button>
+          </div>
+        </div>
+
+        <div class="field" id="imgQualityField">
+          <label class="field-label" for="imgQuality">
+            <span>Качество сжатия</span>
+            <span class="val" id="imgQualityVal">85%</span>
+          </label>
+          <input type="range" id="imgQuality" min="10" max="100" value="85" />
+          <span class="field-hint" id="imgQualityHint">Оптимальный баланс размера и чёткости</span>
+        </div>
+
+        <div class="field" id="imgWidthField">
+          <label class="field-label" for="imgWidth">
+            <span>Ширина (px)</span>
+            <span class="val" id="imgWidthHintVal">Авто пропорции</span>
+          </label>
+          <input type="number" class="input" id="imgWidth" min="16" max="8000" placeholder="Исходная ширина" />
+          <span class="field-hint">Высота подбирается автоматически</span>
+        </div>
+
+        <div class="field panel-hidden" id="icoSizeField">
+          <label class="field-label" for="icoSize">Размер Favicon (.ico)</label>
+          <select class="select" id="icoSize">
+            <option value="multi">Мульти-иконка (16, 32, 48 px)</option>
+            <option value="32">32 × 32 px</option>
+            <option value="48">48 × 48 px</option>
+            <option value="64">64 × 64 px</option>
+            <option value="128">128 × 128 px</option>
+            <option value="256">256 × 256 px</option>
+          </select>
+          <span class="field-hint">Создаёт бинарный контейнер Windows ICO</span>
+        </div>
+
+        <div class="field" id="imgBgField">
+          <label class="field-label" for="imgBgColor">Фон для прозрачных PNG → JPG</label>
+          <div class="color-row">
+            <input type="color" class="color-picker" id="imgBgColor" value="#ffffff" />
+            <input type="text" class="input" id="imgBgHex" value="#FFFFFF" maxlength="7" style="max-width: 112px; font-family: monospace;" />
+            <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff;" title="Белый"></button>
+            <button type="button" class="swatch" data-color="#0f1115" style="background:#0f1115;" title="Тёмный"></button>
+            <button type="button" class="swatch" data-color="#6366f1" style="background:#6366f1;" title="Индиго"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <span class="field-hint">Движок: нативный HTML5 Canvas (без потери приватности)</span>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="imgConvertOnlyBtn">Обработать в списке</button>
+          <button type="button" class="btn btn-primary" id="imgConvertZipBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Конвертировать всё и скачать ZIP
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Panel: ZIP -->
+    <section class="card panel-hidden" id="panel-zip">
+      <div class="section-head">
+        <h2 class="section-title"><span class="dot"></span>Архиватор ZIP</h2>
+        <div class="sub-tabs" role="tablist">
+          <button type="button" class="sub-tab active" data-zipmode="pack">Упаковать в ZIP</button>
+          <button type="button" class="sub-tab" data-zipmode="unpack">Распаковать ZIP</button>
+        </div>
+      </div>
+
+      <div id="zipPackPanel">
+        <div class="settings-grid">
+          <div class="field">
+            <label class="field-label" for="zipArchiveName">Имя архива</label>
+            <input type="text" class="input" id="zipArchiveName" value="dekovert-archive.zip" placeholder="archive.zip" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="zipLevel">
+              <span>Степень сжатия (DEFLATE)</span>
+              <span class="val" id="zipLevelVal">6 (стандарт)</span>
+            </label>
+            <input type="range" id="zipLevel" min="0" max="9" value="6" />
+            <span class="field-hint">0 — без сжатия (быстрее), 9 — максимальное сжатие</span>
+          </div>
+        </div>
+        <div class="action-bar">
+          <span class="field-hint">Упаковывает любые файлы из очереди в единый архив .zip</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="zipPackBtn">Упаковать всё и скачать ZIP</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="zipUnpackPanel" class="panel-hidden">
+        <div class="field">
+          <span class="field-label">Выберите загруженный .zip архив для просмотра и распаковки</span>
+          <select class="select" id="zipSelect">
+            <option value="">— Загрузите .zip файл выше —</option>
+          </select>
+        </div>
+        <div class="action-bar" style="margin-top:14px;">
+          <span class="field-hint" id="zipUnpackMeta">Содержимое архива ещё не открыто</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="zipAddToQueueBtn" disabled>Добавить файлы в очередь</button>
+            <button type="button" class="btn btn-primary btn-sm" id="zipOpenBtn">Открыть архив</button>
+          </div>
+        </div>
+        <div class="zip-entries" id="zipEntries"></div>
+      </div>
+    </section>
+
+    <!-- Settings Panel: Images to PDF -->
+    <section class="card panel-hidden" id="panel-pdf">
+      <div class="section-head">
+        <h2 class="section-title"><span class="dot"></span>Сборка изображений в PDF</h2>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <span class="field-label">Ориентация страницы</span>
+          <div class="pill-group" id="pdfOrientationGroup">
+            <button type="button" class="pill-btn active" data-orient="portrait">Книжная</button>
+            <button type="button" class="pill-btn" data-orient="landscape">Альбомная</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="pdfPageSize">Размер страницы</label>
+          <select class="select" id="pdfPageSize">
+            <option value="a4">A4 (210 × 297 мм)</option>
+            <option value="a3">A3 (297 × 420 мм)</option>
+            <option value="letter">Letter (216 × 279 мм)</option>
+            <option value="auto">По размеру каждого фото</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="pdfMargin">
+            <span>Отступы (поля)</span>
+            <span class="val" id="pdfMarginVal">10 мм</span>
+          </label>
+          <input type="range" id="pdfMargin" min="0" max="30" step="2" value="10" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="pdfFileName">Имя PDF-файла</label>
+          <input type="text" class="input" id="pdfFileName" value="dekovert-document.pdf" />
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <span class="field-hint">Порядок страниц совпадает с порядком изображений в очереди</span>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="pdfBuildBtn">Собрать и скачать PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Panel: Universal Docs -->
+    <section class="card panel-hidden" id="panel-docs">
+      <div class="section-head">
+        <h2 class="section-title"><span class="dot"></span>Документы и форматы (PDF / Word / PowerPoint / Текст)</h2>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <label class="field-label" for="docTarget">Целевой формат конвертации</label>
+          <select class="select" id="docTarget">
+            <option value="pdf">→ PDF документ (из TXT, MD, HTML, JSON, CSV, фото)</option>
+            <option value="docx">→ Word (.docx) (из TXT, MD, HTML, CSV, JSON)</option>
+            <option value="pptx">→ PowerPoint (.pptx) презентация (из картинок)</option>
+            <option value="png">→ PNG изображения (из страниц PDF или SVG)</option>
+            <option value="jpeg">→ JPG изображения (из страниц PDF или SVG)</option>
+            <option value="webp">→ WebP изображения (из страниц PDF или SVG)</option>
+            <option value="txt">→ Текст (.txt) (из PDF, DOCX, HTML, MD, CSV, JSON)</option>
+            <option value="html">→ HTML страница (из DOCX, TXT, MD)</option>
+            <option value="md">→ Markdown (.md) (из DOCX, HTML, TXT)</option>
+            <option value="json">→ JSON (из CSV или текста)</option>
+            <option value="csv">→ CSV таблица (из JSON массива)</option>
+            <option value="zip">→ ZIP архив (упаковка исходных файлов)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="pdfRenderScale">
+            <span>Масштаб рендера PDF в фото</span>
+            <span class="val" id="pdfRenderScaleVal">2.0×</span>
+          </label>
+          <input type="range" id="pdfRenderScale" min="1" max="3" step="0.5" value="2" />
+          <span class="field-hint">Выше — чётче текст на картинках</span>
+        </div>
+      </div>
+
+      <div class="matrix-grid">
+        <div class="matrix-card">
+          <strong>PDF → Фото / TXT</strong>
+          <span>Рендерит страницы в PNG/JPG/WebP и извлекает текст через PDF.js</span>
+        </div>
+        <div class="matrix-card">
+          <strong>Word (.docx) → TXT / HTML / MD</strong>
+          <span>Локальное чтение DOCX через Mammoth.js с резервным XML-парсером</span>
+        </div>
+        <div class="matrix-card">
+          <strong>Текст / MD → DOCX / PDF</strong>
+          <span>Генерирует настоящий .docx (OOXML) или многостраничный PDF</span>
+        </div>
+        <div class="matrix-card">
+          <strong>Картинки → PowerPoint (.pptx)</strong>
+          <span>Собирает слайды 16:9 в реальный файл .pptx прямо в браузере</span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <span class="field-hint">Все форматы преобразуются локально без сторонних серверов</span>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="docConvertOnlyBtn">Обработать в списке</button>
+          <button type="button" class="btn btn-primary" id="docConvertZipBtn">Конвертировать всё и скачать ZIP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- File Queue -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title"><span class="dot"></span>Очередь файлов</h2>
+        </div>
+        <div class="queue-stats">
+          <span class="stat-pill" id="statCount">0 файлов</span>
+          <span class="stat-pill" id="statOrigSize">Исходный вес: 0 Б</span>
+          <span class="stat-pill saved panel-hidden" id="statSaved">Сэкономлено: 0%</span>
+          <button type="button" class="btn btn-danger-ghost" id="clearQueueBtn" disabled>Очистить список</button>
+        </div>
+      </div>
+
+      <div id="queueList" class="queue-list"></div>
+      <div id="emptyState" class="empty-state">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+        <p>Очередь пуста</p>
+        <small>Перетащите сюда изображения, PDF, Word, ZIP или текстовые файлы — либо нажмите «Загрузить демо-файлы»</small>
+      </div>
+    </section>
+
+    <footer class="footer">
+      dekovert · Обработка файлов выполняется локально в вашем браузере
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
