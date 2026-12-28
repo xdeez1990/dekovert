@@ -4,21 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>dekovert — Конвертер файлов и архиватор ZIP</title>
-  <link rel="icon" href="assets/logo-icon.jpg" type="image/jpeg" />
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
-    <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Header -->
     <header class="header">
       <a href="#top" class="brand" id="brandLink" aria-label="dekovert — наверх">
-       <div class="brand-logo-wrap">
-  <img src="assets/logo-icon.jpg" alt="dekovert" class="brand-logo" />
-</div>
+        <div class="brand-logo-wrap">
+          <img src="assets/logo-icon.jpg" alt="dekovert" class="brand-logo" />
+        </div>
         <div class="brand-text">
           <span class="brand-name">dekovert</span>
           <span class="brand-sub">конвертер и архиватор</span>
@@ -69,7 +71,7 @@
           <path d="M14 2v6h6"/>
           <path d="M9 15h6M9 11h2"/>
         </svg>
-        Картинки в PDF
+        PDF инструменты
       </button>
       <button class="tab-btn" type="button" role="tab" data-tab="docs" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -94,7 +96,7 @@
         </svg>
       </div>
       <div class="dropzone-title" id="dropzoneTitle">Перетащите файлы сюда или нажмите для выбора</div>
-      <div class="dropzone-subtitle" id="dropzoneSubtitle">Поддерживается пакетная загрузка десятков файлов одновременно. Всё обрабатывается мгновенно прямо на вашем устройстве.</div>
+      <div class="dropzone-subtitle" id="dropzoneSubtitle">Поддерживается пакетная загрузка, перетаскивание и вставка скриншотов через Ctrl + V. Всё обрабатывается локально.</div>
       <div class="dropzone-chips" id="dropzoneChips">
         <span class="format-chip">PNG</span>
         <span class="format-chip">JPG</span>
@@ -112,7 +114,10 @@
     <div class="progress-box" id="progressBox" role="status" aria-live="polite">
       <div class="progress-meta">
         <span id="progressLabel">Обработка файлов...</span>
-        <span id="progressPercent">0%</span>
+        <div class="progress-right">
+          <span id="progressPercent">0%</span>
+          <button type="button" class="btn btn-danger-ghost btn-xs" id="cancelTaskBtn">Отменить</button>
+        </div>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
@@ -144,13 +149,37 @@
           <span class="field-hint" id="imgQualityHint">Оптимальный баланс размера и чёткости</span>
         </div>
 
+        <div class="field" id="imgMaxKbField">
+          <label class="field-label" for="imgMaxKb">
+            <span>Макс. размер (КБ)</span>
+            <span class="val">Автоподбор</span>
+          </label>
+          <input type="number" class="input" id="imgMaxKb" min="10" max="20000" placeholder="Не ограничено" />
+          <span class="field-hint">Для WebP/JPG сам подберёт качество под лимит</span>
+        </div>
+
         <div class="field" id="imgWidthField">
           <label class="field-label" for="imgWidth">
             <span>Ширина (px)</span>
             <span class="val" id="imgWidthHintVal">Авто пропорции</span>
           </label>
           <input type="number" class="input" id="imgWidth" min="16" max="8000" placeholder="Исходная ширина" />
-          <span class="field-hint">Высота подбирается автоматически</span>
+          <div class="preset-row" id="widthPresets">
+            <button type="button" class="preset-chip" data-width="512">512</button>
+            <button type="button" class="preset-chip" data-width="1080">1080</button>
+            <button type="button" class="preset-chip" data-width="1920">1920</button>
+            <button type="button" class="preset-chip" data-width="">Сброс</button>
+          </div>
+        </div>
+
+        <div class="field" id="imgRotateField">
+          <span class="field-label">Поворот</span>
+          <div class="pill-group" id="imgRotateGroup">
+            <button type="button" class="pill-btn active" data-rotate="0">0°</button>
+            <button type="button" class="pill-btn" data-rotate="90">90°</button>
+            <button type="button" class="pill-btn" data-rotate="180">180°</button>
+            <button type="button" class="pill-btn" data-rotate="270">270°</button>
+          </div>
         </div>
 
         <div class="field panel-hidden" id="icoSizeField">
@@ -179,7 +208,7 @@
       </div>
 
       <div class="action-bar">
-        <span class="field-hint">Движок: нативный HTML5 Canvas (без потери приватности)</span>
+        <span class="field-hint">Кликните по миниатюре готового фото, чтобы сравнить «До / После»</span>
         <div class="btn-row">
           <button type="button" class="btn btn-secondary" id="imgConvertOnlyBtn">Обработать в списке</button>
           <button type="button" class="btn btn-primary" id="imgConvertZipBtn">
@@ -228,16 +257,23 @@
       </div>
 
       <div id="zipUnpackPanel" class="panel-hidden">
-        <div class="field">
-          <span class="field-label">Выберите загруженный .zip архив для просмотра и распаковки</span>
-          <select class="select" id="zipSelect">
-            <option value="">— Загрузите .zip файл выше —</option>
-          </select>
+        <div class="settings-grid">
+          <div class="field">
+            <span class="field-label">Выберите загруженный .zip архив</span>
+            <select class="select" id="zipSelect">
+              <option value="">— Загрузите .zip файл выше —</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="zipSearchInput">Фильтр файлов внутри архива</label>
+            <input type="text" class="input" id="zipSearchInput" placeholder="Поиск по имени или расширению..." />
+          </div>
         </div>
         <div class="action-bar" style="margin-top:14px;">
           <span class="field-hint" id="zipUnpackMeta">Содержимое архива ещё не открыто</span>
           <div class="btn-row">
-            <button type="button" class="btn btn-secondary btn-sm" id="zipAddToQueueBtn" disabled>Добавить файлы в очередь</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="zipAddToQueueBtn" disabled>В очередь</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="zipDownloadAllBtn" disabled>Скачать все</button>
             <button type="button" class="btn btn-primary btn-sm" id="zipOpenBtn">Открыть архив</button>
           </div>
         </div>
@@ -245,48 +281,71 @@
       </div>
     </section>
 
-    <!-- Settings Panel: Images to PDF -->
+    <!-- Settings Panel: PDF Tools -->
     <section class="card panel-hidden" id="panel-pdf">
       <div class="section-head">
-        <h2 class="section-title"><span class="dot"></span>Сборка изображений в PDF</h2>
+        <h2 class="section-title"><span class="dot"></span>PDF инструменты</h2>
+        <div class="sub-tabs" role="tablist">
+          <button type="button" class="sub-tab active" data-pdfmode="images">Картинки в PDF</button>
+          <button type="button" class="sub-tab" data-pdfmode="merge">Объединить PDF</button>
+        </div>
       </div>
-      <div class="settings-grid">
-        <div class="field">
-          <span class="field-label">Ориентация страницы</span>
-          <div class="pill-group" id="pdfOrientationGroup">
-            <button type="button" class="pill-btn active" data-orient="portrait">Книжная</button>
-            <button type="button" class="pill-btn" data-orient="landscape">Альбомная</button>
+
+      <div id="pdfImagesPanel">
+        <div class="settings-grid">
+          <div class="field">
+            <span class="field-label">Ориентация страницы</span>
+            <div class="pill-group" id="pdfOrientationGroup">
+              <button type="button" class="pill-btn active" data-orient="portrait">Книжная</button>
+              <button type="button" class="pill-btn" data-orient="landscape">Альбомная</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="pdfPageSize">Размер страницы</label>
+            <select class="select" id="pdfPageSize">
+              <option value="a4">A4 (210 × 297 мм)</option>
+              <option value="a3">A3 (297 × 420 мм)</option>
+              <option value="letter">Letter (216 × 279 мм)</option>
+              <option value="auto">По размеру каждого фото</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="pdfMargin">
+              <span>Отступы (поля)</span>
+              <span class="val" id="pdfMarginVal">10 мм</span>
+            </label>
+            <input type="range" id="pdfMargin" min="0" max="30" step="2" value="10" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="pdfFileName">Имя PDF-файла</label>
+            <input type="text" class="input" id="pdfFileName" value="dekovert-document.pdf" />
           </div>
         </div>
 
-        <div class="field">
-          <label class="field-label" for="pdfPageSize">Размер страницы</label>
-          <select class="select" id="pdfPageSize">
-            <option value="a4">A4 (210 × 297 мм)</option>
-            <option value="a3">A3 (297 × 420 мм)</option>
-            <option value="letter">Letter (216 × 279 мм)</option>
-            <option value="auto">По размеру каждого фото</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label class="field-label" for="pdfMargin">
-            <span>Отступы (поля)</span>
-            <span class="val" id="pdfMarginVal">10 мм</span>
-          </label>
-          <input type="range" id="pdfMargin" min="0" max="30" step="2" value="10" />
-        </div>
-
-        <div class="field">
-          <label class="field-label" for="pdfFileName">Имя PDF-файла</label>
-          <input type="text" class="input" id="pdfFileName" value="dekovert-document.pdf" />
+        <div class="action-bar">
+          <span class="field-hint">Перетаскивайте карточки в очереди мышкой, чтобы менять порядок страниц</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="pdfBuildBtn">Собрать и скачать PDF</button>
+          </div>
         </div>
       </div>
 
-      <div class="action-bar">
-        <span class="field-hint">Порядок страниц совпадает с порядком изображений в очереди</span>
-        <div class="btn-row">
-          <button type="button" class="btn btn-primary" id="pdfBuildBtn">Собрать и скачать PDF</button>
+      <div id="pdfMergePanel" class="panel-hidden">
+        <div class="settings-grid">
+          <div class="field">
+            <label class="field-label" for="pdfMergeFileName">Имя объединённого PDF</label>
+            <input type="text" class="input" id="pdfMergeFileName" value="dekovert-merged.pdf" />
+            <span class="field-hint">Склеивает все загруженные .pdf файлы строго по порядку в очереди</span>
+          </div>
+        </div>
+        <div class="action-bar">
+          <span class="field-hint">Перетаскивайте PDF в списке ниже, чтобы задать нужный порядок</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="pdfMergeBtn">Объединить и скачать PDF</button>
+          </div>
         </div>
       </div>
     </section>
@@ -376,13 +435,46 @@
           <line x1="9" y1="15" x2="15" y2="15"/>
         </svg>
         <p>Очередь пуста</p>
-        <small>Перетащите сюда изображения, PDF, Word, ZIP или текстовые файлы — либо нажмите «Загрузить демо-файлы»</small>
+        <small>Перетащите файлы, вставьте скриншот (Ctrl + V) или нажмите «Загрузить демо-файлы»</small>
       </div>
     </section>
 
     <footer class="footer">
       dekovert · Обработка файлов выполняется локально в вашем браузере
     </footer>
+  </div>
+
+  <!-- Before / After Comparison Modal -->
+  <div class="modal-backdrop panel-hidden" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="compareTitle">Сравнение изображения</h3>
+          <div class="modal-sub" id="compareMeta"></div>
+        </div>
+        <button type="button" class="btn-remove" id="compareCloseBtn" aria-label="Закрыть сравнение">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="compare-stage" id="compareStage">
+        <img id="compareAfterImg" class="compare-img" alt="После конвертации" />
+        <div class="compare-before-wrap" id="compareBeforeWrap">
+          <img id="compareBeforeImg" class="compare-img" alt="До конвертации" />
+        </div>
+        <div class="compare-divider" id="compareDivider">
+          <span class="compare-handle">⇆</span>
+        </div>
+        <span class="compare-label compare-label-left" id="compareLabelLeft">До</span>
+        <span class="compare-label compare-label-right" id="compareLabelRight">После</span>
+        <input type="range" id="compareSlider" class="compare-range" min="0" max="100" value="50" aria-label="Ползунок сравнения до и после" />
+      </div>
+      <div class="modal-foot">
+        <span class="field-hint">Двигайте ползунок, чтобы оценить разницу качества</span>
+        <button type="button" class="btn btn-primary btn-sm" id="compareDownloadBtn">Скачать результат</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
